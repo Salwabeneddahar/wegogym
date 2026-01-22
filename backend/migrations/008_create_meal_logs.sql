@@ -1,0 +1,27 @@
+-- Migration: create meal_logs and meal_images tables
+CREATE TABLE IF NOT EXISTS `meal_logs` (
+  `id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `name` VARCHAR(250) DEFAULT NULL,
+  `calories` INT DEFAULT NULL,
+  `notes` TEXT DEFAULT NULL,
+  `meal_time` DATETIME DEFAULT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_meal_logs_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `meal_images` (
+  `id` VARCHAR(64) NOT NULL,
+  `meal_id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `filename` VARCHAR(250) DEFAULT NULL,
+  `url` VARCHAR(1024) DEFAULT NULL,
+  `mime_type` VARCHAR(64) DEFAULT NULL,
+  `size_bytes` INT DEFAULT NULL,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_meal_images_meal` FOREIGN KEY (`meal_id`) REFERENCES `meal_logs` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_meal_images_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

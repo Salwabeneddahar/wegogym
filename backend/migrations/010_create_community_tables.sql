@@ -1,0 +1,38 @@
+-- Migration: create posts, reactions, post_reports
+
+CREATE TABLE IF NOT EXISTS `posts` (
+  `id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `content` TEXT NOT NULL,
+  `category` VARCHAR(64) DEFAULT NULL,
+  `media` JSON DEFAULT NULL,
+  `is_hidden` TINYINT(1) DEFAULT 0,
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_posts_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `reactions` (
+  `id` VARCHAR(64) NOT NULL,
+  `post_id` VARCHAR(64) NOT NULL,
+  `user_id` VARCHAR(36) NOT NULL,
+  `type` VARCHAR(32) NOT NULL DEFAULT 'like',
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_reactions_post` FOREIGN KEY (`post_id`) REFERENCES `posts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_reactions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS `post_reports` (
+  `id` VARCHAR(64) NOT NULL,
+  `post_id` VARCHAR(64) NOT NULL,
+  `reporter_user_id` VARCHAR(36) NOT NULL,
+  `reason_code` VARCHAR(64) NOT NULL,
+  `details` TEXT DEFAULT NULL,
+  `status` VARCHAR(32) DEFAULT 'open',
+  `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`id`),
+  CONSTRAINT `fk_post_reports_post` FOREIGN KEY (`post_id`) REFERENCES `posts` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `fk_post_reports_user` FOREIGN KEY (`reporter_user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
